@@ -22,6 +22,10 @@ class SecurityController extends AbstractController
 		EntityManagerInterface $entityManager
 	): Response {
 		$employee = new Employee();
+		$employee->setStatus(EmployeeStatus::CDI);
+		$employee->setHiredAt(new \DateTimeImmutable('today'));
+		$employee->setRoles(['ROLE_USER']);
+
 		$form = $this->createForm(RegistrationFormType::class, $employee);
 		$form->handleRequest($request);
 
@@ -31,10 +35,6 @@ class SecurityController extends AbstractController
 				$form->get('plainPassword')->getData()
 			);
 			$employee->setPassword($hashedPassword);
-
-			$employee->setStatus(EmployeeStatus::CDI);
-			$employee->setHiredAt(new \DateTimeImmutable());
-			$employee->setRoles(['ROLE_USER']);
 
 			$entityManager->persist($employee);
 			$entityManager->flush();

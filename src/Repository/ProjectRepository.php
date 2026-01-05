@@ -27,4 +27,18 @@ class ProjectRepository extends ServiceEntityRepository
 			->getQuery()
 			->getResult();
 	}
+
+	/**
+	 * @return Project[]
+	 */
+	public function findActiveForMember($employee): array
+	{
+		return $this->createQueryBuilder('p')
+			->innerJoin('p.members', 'm')
+			->andWhere('p.archived = :archived')->setParameter('archived', false)
+			->andWhere('m = :employee')->setParameter('employee', $employee)
+			->orderBy('p.title', 'ASC')
+			->getQuery()
+			->getResult();
+	}
 }

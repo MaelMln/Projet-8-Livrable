@@ -19,8 +19,15 @@ class ProjectController extends AbstractController
 	#[Route('/', name: 'app_project_index', methods: ['GET'])]
 	public function index(ProjectRepository $projectRepository): Response
 	{
+		$user = $this->getUser();
+		if ($user->isAdmin()) {
+			$projects = $projectRepository->findActive();
+		} else {
+			$projects = $projectRepository->findActiveForMember($user);
+		}
+
 		return $this->render('project/index.html.twig', [
-			'projects' => $projectRepository->findActive(),
+			'projects' => $projects,
 		]);
 	}
 
@@ -45,6 +52,7 @@ class ProjectController extends AbstractController
 	#[Route('/projects/{id}', name: 'app_project_show', methods: ['GET'])]
 	public function show(Project $project): Response
 	{
+		$this->denyAccessUnlessGranted('acces_projet', $project->getId());
 		$tasksByStatus = [
 			'todo' => [],
 			'doing' => [],
@@ -65,6 +73,7 @@ class ProjectController extends AbstractController
 	#[Route('/projects/{id}/edit', name: 'app_project_edit', methods: ['GET', 'POST'])]
 	public function edit(Project $project, Request $request, EntityManagerInterface $em): Response
 	{
+		$this->denyAccessUnlessGranted('acces_projet', $project->getId());
 		$form = $this->createForm(ProjectType::class, $project);
 		$form->handleRequest($request);
 
@@ -84,6 +93,7 @@ class ProjectController extends AbstractController
 	#[Route('/projects/{id}/archive', name: 'app_project_archive', methods: ['POST'])]
 	public function archive(Request $request, Project $project, EntityManagerInterface $em): Response
 	{
+		$this->denyAccessUnlessGranted('acces_projet', $project->getId());
 		if (!$this->isCsrfTokenValid('archive_project_' . $project->getId(), $request->request->get('_token'))) {
 			$this->addFlash('error', 'Jeton CSRF invalide.');
 			return $this->redirectToRoute('app_project_index');
@@ -99,6 +109,7 @@ class ProjectController extends AbstractController
 	#[Route('/projects/{id}/tasks/new', name: 'app_task_new', methods: ['GET', 'POST'])]
 	public function addTask(Project $project, Request $request, EntityManagerInterface $em): Response
 	{
+		$this->denyAccessUnlessGranted('acces_projet', $project->getId());
 		$task = new Task();
 		$task->setProject($project);
 		$task->setStatus(TaskStatus::TODO);
