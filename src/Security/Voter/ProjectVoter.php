@@ -26,7 +26,6 @@ class ProjectVoter extends Voter
 
 	protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
 	{
-		// Récupérer le projet concerné
 		if ($attribute === 'acces_projet') {
 			$project = $this->projectRepository->find($subject);
 		} else {
@@ -36,12 +35,10 @@ class ProjectVoter extends Voter
 
 		$user = $token->getUser();
 
-		// Si l'utilisateur n'est pas connecté ou le projet n'existe pas
 		if (!$user instanceof UserInterface || !$project) {
 			return false;
 		}
 
-		// Les admins ont accès à tout, sinon vérifier si membre du projet
 		return $user->isAdmin() || $project->getMembers()->contains($user);
 	}
 }

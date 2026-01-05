@@ -26,18 +26,14 @@ class SecurityController extends AbstractController
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
-			// Hacher le mot de passe
 			$hashedPassword = $passwordHasher->hashPassword(
 				$employee,
 				$form->get('plainPassword')->getData()
 			);
 			$employee->setPassword($hashedPassword);
 
-			// Définir les valeurs par défaut
 			$employee->setStatus(EmployeeStatus::CDI);
 			$employee->setHiredAt(new \DateTimeImmutable());
-
-			// Rôle par défaut : collaborateur
 			$employee->setRoles(['ROLE_USER']);
 
 			$entityManager->persist($employee);
@@ -56,10 +52,7 @@ class SecurityController extends AbstractController
 	#[Route('/connexion', name: 'app_login')]
 	public function login(AuthenticationUtils $authenticationUtils): Response
 	{
-		// Récupérer l'erreur de connexion s'il y en a une
 		$error = $authenticationUtils->getLastAuthenticationError();
-
-		// Dernier nom d'utilisateur entré
 		$lastUsername = $authenticationUtils->getLastUsername();
 
 		return $this->render('security/login.html.twig', [
@@ -71,7 +64,6 @@ class SecurityController extends AbstractController
 	#[Route('/deconnexion', name: 'app_logout')]
 	public function logout(): void
 	{
-		// Cette méthode sera gérée automatiquement par Symfony
 		throw new \Exception('Cette méthode devrait être interceptée par Symfony.');
 	}
 }
