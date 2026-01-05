@@ -16,7 +16,7 @@ class TaskController extends AbstractController
 	#[Route('/{id}/edit', name: 'app_task_edit', methods: ['GET', 'POST'])]
 	public function edit(Task $task, Request $request, EntityManagerInterface $em): Response
 	{
-		$this->denyAccessUnlessGranted('acces_tache', $task->getId());
+		$this->denyAccessUnlessGranted('acces_tache', $task);
 		$form = $this->createForm(TaskType::class, $task, ['project' => $task->getProject()]);
 		$form->handleRequest($request);
 
@@ -35,7 +35,7 @@ class TaskController extends AbstractController
 	#[Route('/{id}/delete', name: 'app_task_delete', methods: ['POST'])]
 	public function delete(Request $request, Task $task, EntityManagerInterface $em): Response
 	{
-		$this->denyAccessUnlessGranted('acces_tache', $task->getId());
+		$this->denyAccessUnlessGranted('acces_tache', $task);
 		if (!$this->isCsrfTokenValid('delete_task_' . $task->getId(), $request->request->get('_token'))) {
 			$this->addFlash('error', 'Jeton CSRF invalide.');
 			return $this->redirectToRoute('app_project_show', ['id' => $task->getProject()->getId()]);

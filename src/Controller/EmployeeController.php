@@ -17,6 +17,7 @@ class EmployeeController extends AbstractController
 	#[Route('', name: 'app_employee_index', methods: ['GET'])]
 	public function index(EmployeeRepository $repo): Response
 	{
+		$this->denyAccessUnlessGranted('ROLE_ADMIN');
 		return $this->render('employee/index.html.twig', [
 			'employees' => $repo->findBy([], ['lastName' => 'ASC', 'firstName' => 'ASC']),
 		]);
@@ -25,6 +26,7 @@ class EmployeeController extends AbstractController
 	#[Route('/{id}/edit', name: 'app_employee_edit', methods: ['GET', 'POST'])]
 	public function edit(Employee $employee, Request $request, EntityManagerInterface $em): Response
 	{
+		$this->denyAccessUnlessGranted('ROLE_ADMIN');
 		$form = $this->createForm(EmployeeType::class, $employee);
 		$form->handleRequest($request);
 
@@ -43,6 +45,7 @@ class EmployeeController extends AbstractController
 	#[Route('/{id}/delete', name: 'app_employee_delete', methods: ['POST'])]
 	public function delete(Request $request, Employee $employee, EntityManagerInterface $em): Response
 	{
+		$this->denyAccessUnlessGranted('ROLE_ADMIN');
 		if (!$this->isCsrfTokenValid('delete_employee_' . $employee->getId(), $request->request->get('_token'))) {
 			$this->addFlash('error', 'Jeton CSRF invalide.');
 			return $this->redirectToRoute('app_employee_index');
