@@ -4,6 +4,7 @@ namespace App\Security\Voter;
 
 use App\Entity\Project;
 use App\Entity\Task;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -11,6 +12,10 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 class ProjectVoter extends Voter
 {
+	public function __construct(private Security $security)
+	{
+	}
+
 	protected function supports(string $attribute, mixed $subject): bool
 	{
 		return ($attribute === 'acces_projet' && $subject instanceof Project)
@@ -31,6 +36,6 @@ class ProjectVoter extends Voter
 			return false;
 		}
 
-		return $user->isAdmin() || $project->getMembers()->contains($user);
+		return $this->security->isGranted('ROLE_ADMIN') || $project->getMembers()->contains($user);
 	}
 }

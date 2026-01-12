@@ -24,7 +24,6 @@ class SecurityController extends AbstractController
 		$employee = new Employee();
 		$employee->setStatus(EmployeeStatus::CDI);
 		$employee->setHiredAt(new \DateTimeImmutable('today'));
-		$employee->setRoles(['ROLE_USER']);
 
 		$form = $this->createForm(RegistrationFormType::class, $employee);
 		$form->handleRequest($request);

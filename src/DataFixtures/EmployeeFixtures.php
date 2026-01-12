@@ -31,15 +31,13 @@ class EmployeeFixtures extends Fixture
 		$demi = (new Employee())
 			->setFirstName('Demi')->setLastName('Baker')
 			->setEmail('demi@driblet.com')->setStatus(EmployeeStatus::CDD)
-			->setHiredAt(new \DateTimeImmutable('2021-02-10'))
-			->setRoles(['ROLE_USER']);
+			->setHiredAt(new \DateTimeImmutable('2021-02-10'));
 		$demi->setPassword($this->passwordHasher->hashPassword($demi, 'password'));
 
 		$marie = (new Employee())
 			->setFirstName('Marie')->setLastName('Dupont')
 			->setEmail('marie@driblet.com')->setStatus(EmployeeStatus::FREELANCE)
-			->setHiredAt(new \DateTimeImmutable('2023-01-05'))
-			->setRoles(['ROLE_USER']);
+			->setHiredAt(new \DateTimeImmutable('2023-01-05'));
 		$marie->setPassword($this->passwordHasher->hashPassword($marie, 'password'));
 
 		$manager->persist($natalie);

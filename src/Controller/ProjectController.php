@@ -19,11 +19,10 @@ class ProjectController extends AbstractController
 	#[Route('/', name: 'app_project_index', methods: ['GET'])]
 	public function index(ProjectRepository $projectRepository): Response
 	{
-		$user = $this->getUser();
-		if ($user->isAdmin()) {
+		if ($this->isGranted('ROLE_ADMIN')) {
 			$projects = $projectRepository->findActive();
 		} else {
-			$projects = $projectRepository->findActiveForMember($user);
+			$projects = $projectRepository->findActiveForMember($this->getUser());
 		}
 
 		return $this->render('project/index.html.twig', [
