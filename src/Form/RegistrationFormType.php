@@ -22,27 +22,14 @@ class RegistrationFormType extends AbstractType
 			->add('lastName', TextType::class, [
 				'label' => 'Nom',
 				'attr' => ['placeholder' => 'Entrez votre nom'],
-				'constraints' => [
-					new NotBlank(['message' => 'Veuillez entrer votre nom']),
-					new Length(['max' => 50]),
-				],
 			])
 			->add('firstName', TextType::class, [
 				'label' => 'Prénom',
 				'attr' => ['placeholder' => 'Entrez votre prénom'],
-				'constraints' => [
-					new NotBlank(['message' => 'Veuillez entrer votre prénom']),
-					new Length(['max' => 50]),
-				],
 			])
 			->add('email', EmailType::class, [
 				'label' => 'E-mail',
 				'attr' => ['placeholder' => 'Entrez votre e-mail'],
-				'constraints' => [
-					new NotBlank(['message' => 'Veuillez entrer votre e-mail']),
-					new Email(['message' => 'Veuillez entrer un e-mail valide']),
-					new Length(['max' => 100]),
-				],
 			])
 			->add('plainPassword', RepeatedType::class, [
 				'type' => PasswordType::class,

@@ -22,18 +22,18 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface
 	private ?int $id = null;
 
 	#[ORM\Column(length: 50)]
-	#[Assert\NotBlank]
+	#[Assert\NotBlank(message: 'Veuillez entrer votre prénom')]
 	#[Assert\Length(max: 50)]
 	private ?string $firstName = null;
 
 	#[ORM\Column(length: 50)]
-	#[Assert\NotBlank]
+	#[Assert\NotBlank(message:'Veuillez entrer votre nom')]
 	#[Assert\Length(max: 50)]
 	private ?string $lastName = null;
 
 	#[ORM\Column(length: 100, unique: true)]
-	#[Assert\NotBlank]
-	#[Assert\Email]
+	#[Assert\NotBlank(message: 'Veuillez entrer votre e-mail.')]
+	#[Assert\Email(message: 'Veuillez renseigner un email valide.')]
 	#[Assert\Length(max: 100)]
 	private ?string $email = null;
 
@@ -227,5 +227,25 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface
 	{
 		$this->roles = $admin ? ['ROLE_ADMIN'] : [];
 		return $this;
+	}
+
+	public function getMainRole(): string
+	{
+		$hierarchy = ['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_USER'];
+		foreach ($hierarchy as $role) {
+			if (in_array($role, $this->roles, true)) {
+				return $role;
+			}
+		}
+		return 'ROLE_USER';
+	}
+
+	public function getMainRoleLabel(): string
+	{
+		return match ($this->getMainRole()) {
+			'ROLE_ADMIN' => 'Administrateur',
+			'ROLE_MANAGER' => 'Manager',
+			default => 'Utilisateur',
+		};
 	}
 }

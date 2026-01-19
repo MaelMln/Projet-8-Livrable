@@ -27,10 +27,21 @@ class EmployeeController extends AbstractController
 	#[Route('/{id}/edit', name: 'app_employee_edit', methods: ['GET', 'POST'])]
 	public function edit(Employee $employee, Request $request, EntityManagerInterface $em): Response
 	{
-		$form = $this->createForm(EmployeeType::class, $employee);
+		$isSelfEdit = $this->getUser() === $employee;
+		$originalRoles = array_values(array_filter(
+			$employee->getRoles(),
+			fn($r) => $r !== 'ROLE_USER'
+		));
+
+		$form = $this->createForm(EmployeeType::class, $employee, [
+			'is_self_edit' => $isSelfEdit,
+		]);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
+			if ($isSelfEdit) {
+				$employee->setRoles($originalRoles);
+			}
 			$em->flush();
 			$this->addFlash('success', 'Employé mis à jour.');
 			return $this->redirectToRoute('app_employee_index');
